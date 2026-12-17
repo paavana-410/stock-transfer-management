@@ -244,44 +244,62 @@ export default function WarehouseDetailPage() {
           <CardTitle>Add / Set Product Stock</CardTitle>
         </CardHeader>
         <CardContent>
-          <form
-            onSubmit={(e) => void handleAddProductStock(e)}
-            className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end"
-          >
-            <Select
-              label="Product"
-              placeholder="Choose a product..."
-              value={addProductId}
-              onChange={(e) => setAddProductId(e.target.value)}
-              options={products.map((product) => ({
-                value: product.id,
-                label: `${product.name} (${product.sku})`,
-              }))}
-              error={addErrors.productId}
-              disabled={addingStock || products.length === 0}
-            />
-            <Input
-              label="Quantity"
-              type="number"
-              min={0}
-              step={1}
-              placeholder="0"
-              value={addQuantity}
-              onChange={(e) => setAddQuantity(e.target.value)}
-              error={addErrors.quantity}
-              disabled={addingStock || products.length === 0}
-            />
-            <div>
-              <Button
-                type="submit"
-                loading={addingStock}
-                disabled={products.length === 0}
-                className="w-full sm:w-auto"
+          {products.length === 0 ? (
+            <p className="text-sm text-slate-600">
+              No products exist yet.{" "}
+              <Link
+                href="/products"
+                className="font-semibold text-[#0b5da7] hover:underline"
               >
-                Save Stock
-              </Button>
-            </div>
-          </form>
+                Create a product
+              </Link>{" "}
+              before assigning warehouse stock.
+            </p>
+          ) : (
+            <form
+              onSubmit={(e) => void handleAddProductStock(e)}
+              className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:items-end"
+            >
+              <Select
+                label="Product"
+                placeholder="Choose a product..."
+                value={addProductId}
+                onChange={(e) => {
+                  setAddProductId(e.target.value);
+                  setAddErrors((prev) => ({ ...prev, productId: undefined }));
+                }}
+                options={products.map((product) => ({
+                  value: product.id,
+                  label: `${product.name} (${product.sku})`,
+                }))}
+                error={addErrors.productId}
+                disabled={addingStock}
+              />
+              <Input
+                label="Quantity"
+                type="number"
+                min={0}
+                step={1}
+                placeholder="0"
+                value={addQuantity}
+                onChange={(e) => {
+                  setAddQuantity(e.target.value);
+                  setAddErrors((prev) => ({ ...prev, quantity: undefined }));
+                }}
+                error={addErrors.quantity}
+                disabled={addingStock}
+              />
+              <div>
+                <Button
+                  type="submit"
+                  loading={addingStock}
+                  className="w-full sm:w-auto"
+                >
+                  Save Stock
+                </Button>
+              </div>
+            </form>
+          )}
         </CardContent>
       </Card>
 
@@ -369,12 +387,18 @@ export default function WarehouseDetailPage() {
                             min={0}
                             step={1}
                             value={rowQuantities[stock.productId] ?? ""}
-                            onChange={(e) =>
+                            onChange={(e) => {
                               setRowQuantities((prev) => ({
                                 ...prev,
                                 [stock.productId]: e.target.value,
-                              }))
-                            }
+                              }));
+                              setRowErrors((prev) => {
+                                if (!prev[stock.productId]) return prev;
+                                const next = { ...prev };
+                                delete next[stock.productId];
+                                return next;
+                              });
+                            }}
                             disabled={isSaving}
                             aria-invalid={rowError ? true : undefined}
                             className={`w-24 rounded-md border px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 ${

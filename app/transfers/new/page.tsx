@@ -65,6 +65,18 @@ function NewTransferContent() {
       ]);
       setWarehouses(warehouseList);
       setProducts(productList);
+      if (
+        initialFrom &&
+        !warehouseList.some((warehouse) => warehouse.id === initialFrom)
+      ) {
+        setFromWarehouseId("");
+      }
+      if (
+        initialProduct &&
+        !productList.some((product) => product.id === initialProduct)
+      ) {
+        setProductId("");
+      }
     } catch (err) {
       const message = getErrorMessage(err);
       setError(message);
@@ -72,7 +84,7 @@ function NewTransferContent() {
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [showToast, initialFrom, initialProduct]);
 
   useEffect(() => {
     void loadOptions();
@@ -142,6 +154,7 @@ function NewTransferContent() {
 
   const handleSourceChange = (nextFromId: string) => {
     setFromWarehouseId(nextFromId);
+    setFormErrors((prev) => ({ ...prev, fromWarehouseId: undefined }));
     if (nextFromId && nextFromId === toWarehouseId) {
       setToWarehouseId("");
     }
@@ -287,7 +300,13 @@ function NewTransferContent() {
                 label="Destination Warehouse"
                 placeholder="Select destination..."
                 value={toWarehouseId}
-                onChange={(e) => setToWarehouseId(e.target.value)}
+                onChange={(e) => {
+                  setToWarehouseId(e.target.value);
+                  setFormErrors((prev) => ({
+                    ...prev,
+                    toWarehouseId: undefined,
+                  }));
+                }}
                 options={destinationWarehouses.map((w) => ({
                   value: w.id,
                   label: `${w.name} (${w.location})`,
@@ -301,7 +320,10 @@ function NewTransferContent() {
               label="Product"
               placeholder="Select product..."
               value={productId}
-              onChange={(e) => setProductId(e.target.value)}
+              onChange={(e) => {
+                setProductId(e.target.value);
+                setFormErrors((prev) => ({ ...prev, productId: undefined }));
+              }}
               options={products.map((p) => ({
                 value: p.id,
                 label: `${p.name} (${p.sku})`,
@@ -374,7 +396,10 @@ function NewTransferContent() {
                 step={1}
                 placeholder="Enter quantity"
                 value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
+                onChange={(e) => {
+                  setQuantity(e.target.value);
+                  setFormErrors((prev) => ({ ...prev, quantity: undefined }));
+                }}
                 error={
                   formErrors.quantity ??
                   (exceedsAvailable && availableStock !== null
