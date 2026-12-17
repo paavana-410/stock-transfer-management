@@ -18,6 +18,7 @@ import { Select } from "@/components/Select";
 import { Spinner } from "@/components/Spinner";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { notifyStockDataUpdated } from "@/lib/events";
 import type { ProductDto, WarehouseDetailDto, WarehouseDto } from "@/types";
 
 interface FormErrors {
@@ -238,6 +239,7 @@ function NewTransferContent() {
         notes: notes.trim() || undefined,
       });
       showToast("Transfer created as Pending", "success");
+      notifyStockDataUpdated();
       router.push("/transfers");
     } catch (err) {
       showToast(getErrorMessage(err), "error");

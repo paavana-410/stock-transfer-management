@@ -21,6 +21,7 @@ import {
 } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { notifyStockDataUpdated } from "@/lib/events";
 import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime, formatShortId } from "@/lib/format";
 import { TRANSFER_STATUSES } from "@/lib/transfer-rules";
@@ -129,6 +130,7 @@ function TransfersContent() {
             : "cancelled";
       showToast(`Transfer ${formatShortId(transferId)} ${label}`, "success");
       setConfirmAction(null);
+      notifyStockDataUpdated();
       await loadData(true);
     } catch (err) {
       showToast(getErrorMessage(err), "error");

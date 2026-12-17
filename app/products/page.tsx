@@ -18,6 +18,7 @@ import {
 } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { notifyStockDataUpdated } from "@/lib/events";
 import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime } from "@/lib/format";
 import type { ProductDto } from "@/types";
@@ -81,6 +82,7 @@ export default function ProductsPage() {
       showToast(`Product "${trimmedName}" created`, "success");
       setName("");
       setSku("");
+      notifyStockDataUpdated();
       await loadProducts();
     } catch (err) {
       showToast(getErrorMessage(err), "error");

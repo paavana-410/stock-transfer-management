@@ -11,6 +11,7 @@ import { Modal } from "@/components/Modal";
 import { Spinner } from "@/components/Spinner";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { notifyStockDataUpdated } from "@/lib/events";
 import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime, formatShortId } from "@/lib/format";
 import type { TransferDto, TransferStatusValue } from "@/types";
@@ -57,6 +58,7 @@ export default function TransferDetailPage() {
       );
       setTransfer(updated);
       setConfirmTarget(null);
+      notifyStockDataUpdated();
       showToast(`Transfer ${formatShortId(transfer.id)} updated to ${targetStatus}`, "success");
     } catch (err) {
       showToast(getErrorMessage(err), "error");

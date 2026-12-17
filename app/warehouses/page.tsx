@@ -18,6 +18,7 @@ import {
 } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { notifyStockDataUpdated } from "@/lib/events";
 import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime } from "@/lib/format";
 import type { WarehouseDto } from "@/types";
@@ -91,6 +92,7 @@ export default function WarehousesPage() {
       });
       showToast(`Warehouse "${trimmedName}" created`, "success");
       setModalOpen(false);
+      notifyStockDataUpdated();
       await loadWarehouses();
     } catch (err) {
       showToast(getErrorMessage(err), "error");

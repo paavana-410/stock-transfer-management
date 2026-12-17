@@ -28,8 +28,6 @@ interface DashboardState {
   transfers: TransferDto[];
 }
 
-const LOW_STOCK_THRESHOLD = 20;
-
 export default function DashboardPage() {
   const { showToast } = useToast();
   const [data, setData] = useState<DashboardState | null>(null);
@@ -99,18 +97,6 @@ export default function DashboardPage() {
     (acc, w) => acc + w.stocks.reduce((sum, s) => sum + s.quantity, 0),
     0
   );
-  const lowStockItems = data.warehouses.flatMap((w) =>
-    w.stocks
-      .filter((s) => s.quantity <= LOW_STOCK_THRESHOLD)
-      .map((s) => ({
-        warehouseId: w.id,
-        warehouseName: w.name,
-        productId: s.productId,
-        productName: s.product.name,
-        sku: s.product.sku,
-        quantity: s.quantity,
-      }))
-  );
   const recentTransfers = data.transfers.slice(0, 5);
 
   const handleDownloadSnapshot = () => {
@@ -168,48 +154,6 @@ export default function DashboardPage() {
           </Link>
         </div>
       </div>
-
-      {lowStockItems.length > 0 && (
-        <div
-          role="region"
-          aria-label="Low stock alerts"
-          className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div>
-            <p className="text-sm font-semibold text-amber-950">
-              Low Stock Notice: {lowStockItems.length} inventory{" "}
-              {lowStockItems.length === 1 ? "record" : "records"} at or below{" "}
-              {LOW_STOCK_THRESHOLD} units
-            </p>
-            <p className="mt-0.5 text-xs text-amber-900">
-              {lowStockItems
-                .slice(0, 3)
-                .map(
-                  (item) =>
-                    `${item.warehouseName}: ${item.productName} (${item.quantity})`
-                )
-                .join(" · ")}
-              {lowStockItems.length > 3
-                ? ` · +${lowStockItems.length - 3} more`
-                : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/transfers/new?to=${encodeURIComponent(lowStockItems[0].warehouseId)}&product=${encodeURIComponent(lowStockItems[0].productId)}`}
-            >
-              <Button size="sm" variant="accent">
-                Restock {lowStockItems[0].warehouseName}
-              </Button>
-            </Link>
-            <Link href="/reports">
-              <Button size="sm" variant="secondary">
-                View Report
-              </Button>
-            </Link>
-          </div>
-        </div>
-      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/warehouses" className="group block">

@@ -20,6 +20,7 @@ import {
 } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { notifyStockDataUpdated } from "@/lib/events";
 import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime } from "@/lib/format";
 import type { ProductDto, WarehouseDetailDto } from "@/types";
@@ -119,6 +120,7 @@ export default function WarehouseDetailPage() {
         quantity: parsed,
       });
       showToast(`Updated ${productName} stock to ${parsed}`, "success");
+      notifyStockDataUpdated();
       await loadData();
     } catch (err) {
       showToast(getErrorMessage(err), "error");
@@ -167,6 +169,7 @@ export default function WarehouseDetailPage() {
         `Adjusted ${productName} by ${sign} -> ${nextQty} units`,
         "success"
       );
+      notifyStockDataUpdated();
       await loadData();
     } catch (err) {
       showToast(getErrorMessage(err), "error");
@@ -203,6 +206,7 @@ export default function WarehouseDetailPage() {
       showToast("Product stock saved", "success");
       setAddProductId("");
       setAddQuantity("");
+      notifyStockDataUpdated();
       await loadData();
     } catch (err) {
       showToast(getErrorMessage(err), "error");
