@@ -207,15 +207,29 @@ All errors follow `{ "error": { "code": "...", "message": "..." } }`.
 
 ## Screenshots
 
-Save screenshots in `docs/screenshots/` to display them here:
+### 1. Dashboard (Home)
 
-| View | File |
-| --- | --- |
-| Dashboard & Sidebar | `docs/screenshots/01-dashboard.png` |
-| Warehouses & Stock Management | `docs/screenshots/02-warehouse-stock.png` |
-| Create Transfer (Live Stock Preview) | `docs/screenshots/03-new-transfer.png` |
-| Transfers Ledger & Status Actions | `docs/screenshots/04-transfers.png` |
-| Reports, Matrix & Low-Stock Bell | `docs/screenshots/05-reports-alerts.png` |
+![Dashboard Home](docs/screenshots/home.png)
+
+### 2. Slide-In Navigation Bar
+
+![Navigation Bar](docs/screenshots/navigation%20bar.png)
+
+### 3. Transfers History & Status Actions
+
+![Transfers](docs/screenshots/transfers.png)
+
+### 4. Warehouses Directory
+
+![Warehouses](docs/screenshots/warehouses.png)
+
+### 5. Reports & Monitoring
+
+![Reports and Monitoring](docs/screenshots/report.png)
+
+### 6. Exported Excel Inventory Snapshot
+
+![Excel Export](docs/screenshots/excel%20generated.png)
 
 ---
 
