@@ -112,7 +112,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     health: null,
     lowStock: [],
   });
-  const [loadingTelemetry, setLoadingTelemetry] = useState(true);
 
   const bellWrapperRef = useRef<HTMLDivElement | null>(null);
   const hoverCloseTimerRef = useRef<number | null>(null);
@@ -141,8 +140,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       setTelemetry({ health, lowStock });
     } catch {
       // Keep previous telemetry on transient failure; individual pages handle errors
-    } finally {
-      setLoadingTelemetry(false);
     }
   }, []);
 
@@ -249,147 +246,52 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const alertCount = telemetry.lowStock.length;
 
+  const getBadgeCount = (href: string): number | null => {
+    if (!telemetry.health) return null;
+    if (href === "/warehouses") return telemetry.health.counts.warehouses;
+    if (href === "/products") return telemetry.health.counts.products;
+    if (href === "/transfers") return telemetry.health.counts.transfers;
+    if (href === "/reports") return alertCount > 0 ? alertCount : null;
+    return null;
+  };
+
   const renderSidebarContent = (onNavigate?: () => void) => (
-    <div className="flex h-full flex-col justify-between gap-6">
-      <div className="space-y-6">
-        <div>
-          <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Navigation
-          </p>
-          <nav aria-label="Sidebar navigation" className="mt-2 space-y-1">
-            {navItems.map((item) => {
-              const active = isItemActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onNavigate}
-                  className={`flex items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-[#0b5da7] text-white shadow-xs"
-                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </span>
-                  <kbd
-                    className={`hidden rounded px-1.5 py-0.5 font-mono text-[10px] sm:inline-block ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-slate-100 text-slate-500"
-                    }`}
-                  >
-                    {item.shortcut}
-                  </kbd>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="border-t border-slate-200 pt-4">
-          <div className="flex items-center justify-between px-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Live Status
-            </p>
-            <button
-              type="button"
-              onClick={() => void loadTelemetry()}
-              title="Refresh sidebar status"
-              aria-label="Refresh sidebar status"
-              className="cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium text-[#0b5da7] hover:bg-blue-50"
-            >
-              Refresh
-            </button>
-          </div>
-
-          <div className="mt-2.5 space-y-1.5 px-1">
-            <div className="flex items-center justify-between rounded-md bg-slate-50 px-2.5 py-2 text-xs">
-              <span className="text-slate-600">Database</span>
-              {loadingTelemetry ? (
-                <span className="text-slate-400">Checking...</span>
-              ) : telemetry.health ? (
-                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {telemetry.health.dbLatencyMs} ms
-                </span>
-              ) : (
-                <span className="font-semibold text-amber-700">Unknown</span>
-              )}
-            </div>
-
-            <Link
-              href="/transfers?status=PENDING"
-              onClick={onNavigate}
-              className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs text-slate-700 transition-colors hover:bg-slate-100"
-            >
-              <span>Pending Transfers</span>
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 font-semibold text-slate-800">
-                {telemetry.health?.counts.pendingTransfers ?? "—"}
-              </span>
-            </Link>
-
-            <Link
-              href="/transfers?status=IN_TRANSIT"
-              onClick={onNavigate}
-              className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs text-slate-700 transition-colors hover:bg-slate-100"
-            >
-              <span>In-Transit</span>
-              <span className="rounded-full bg-blue-100 px-2 py-0.5 font-semibold text-[#0b5da7]">
-                {telemetry.health?.counts.inTransitTransfers ?? "—"}
-              </span>
-            </Link>
-
-            <Link
-              href="/reports"
-              onClick={onNavigate}
-              className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs text-slate-700 transition-colors hover:bg-slate-100"
-            >
-              <span>Low Stock Items</span>
+    <nav aria-label="Sidebar navigation" className="space-y-1">
+      {navItems.map((item) => {
+        const active = isItemActive(item.href);
+        const count = getBadgeCount(item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            className={`flex items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
+              active
+                ? "bg-[#0b5da7] text-white shadow-xs"
+                : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              {item.icon}
+              <span>{item.label}</span>
+            </span>
+            {count !== null && (
               <span
-                className={`rounded-full px-2 py-0.5 font-semibold ${
-                  alertCount > 0
-                    ? "bg-amber-100 text-amber-800"
-                    : "bg-emerald-100 text-emerald-800"
+                className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                  active
+                    ? "bg-white/20 text-white"
+                    : item.href === "/reports"
+                      ? "bg-amber-100 text-amber-800"
+                      : "bg-slate-100 text-slate-600"
                 }`}
               >
-                {loadingTelemetry ? "—" : alertCount}
+                {count}
               </span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t border-slate-200 pt-4">
-        <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Quick Shortcuts
-        </p>
-        <div className="mt-2 space-y-1.5 px-1">
-          <Link
-            href="/transfers/new"
-            onClick={onNavigate}
-            className="flex items-center justify-between rounded-md bg-amber-50 px-2.5 py-2 text-xs font-semibold text-amber-950 ring-1 ring-amber-200 transition-colors hover:bg-amber-100"
-          >
-            <span>New Transfer</span>
-            <kbd className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-amber-900">
-              Alt+N
-            </kbd>
+            )}
           </Link>
-          <Link
-            href="/reports"
-            onClick={onNavigate}
-            className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
-          >
-            <span>Export Reports</span>
-            <kbd className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
-              Alt+5
-            </kbd>
-          </Link>
-        </div>
-      </div>
-    </div>
+        );
+      })}
+    </nav>
   );
 
   return (
@@ -599,8 +501,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="mx-auto flex w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:py-7">
-        <aside className="hidden w-64 shrink-0 print:hidden lg:block">
-          <div className="sticky top-20 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <aside className="hidden w-52 shrink-0 print:hidden lg:block">
+          <div className="sticky top-20 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
             {renderSidebarContent()}
           </div>
         </aside>

@@ -84,8 +84,16 @@ export default function ReportsPage() {
     void loadReports(false);
   }, [loadReports]);
 
-  if (loading) {
-    return <Spinner label="Loading monitoring & reporting center..." />;
+  if (loading || refreshing) {
+    return (
+      <Spinner
+        label={
+          refreshing
+            ? "Refreshing reports & health data..."
+            : "Loading reports & monitoring..."
+        }
+      />
+    );
   }
 
   if (error || !data) {

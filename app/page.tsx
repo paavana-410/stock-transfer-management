@@ -321,18 +321,18 @@ export default function DashboardPage() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell>ID</TableHeaderCell>
-                  <TableHeaderCell>Product</TableHeaderCell>
-                  <TableHeaderCell>Route</TableHeaderCell>
-                  <TableHeaderCell>Quantity</TableHeaderCell>
-                  <TableHeaderCell>Status</TableHeaderCell>
-                  <TableHeaderCell>Created</TableHeaderCell>
+                  <TableHeaderCell className="px-3">ID</TableHeaderCell>
+                  <TableHeaderCell className="px-3">Product</TableHeaderCell>
+                  <TableHeaderCell className="px-3">Route</TableHeaderCell>
+                  <TableHeaderCell className="px-3">Qty</TableHeaderCell>
+                  <TableHeaderCell className="px-3">Status</TableHeaderCell>
+                  <TableHeaderCell className="px-3">Created</TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {recentTransfers.map((transfer) => (
                   <TableRow key={transfer.id}>
-                    <TableCell>
+                    <TableCell className="px-3">
                       <Link
                         href={`/transfers/${transfer.id}`}
                         className="font-mono text-xs font-semibold text-[#0b5da7] hover:underline"
@@ -340,7 +340,7 @@ export default function DashboardPage() {
                         {formatShortId(transfer.id)}
                       </Link>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="px-3">
                       <div className="font-medium text-slate-900">
                         {transfer.product.name}
                       </div>
@@ -348,28 +348,30 @@ export default function DashboardPage() {
                         {transfer.product.sku}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs">
-                      <Link
-                        href={`/warehouses/${transfer.fromWarehouseId}`}
-                        className="font-medium text-slate-800 hover:text-[#0b5da7] hover:underline"
-                      >
-                        {transfer.fromWarehouse.name}
-                      </Link>
-                      <span className="mx-1.5 text-slate-400">→</span>
-                      <Link
-                        href={`/warehouses/${transfer.toWarehouseId}`}
-                        className="font-medium text-slate-800 hover:text-[#0b5da7] hover:underline"
-                      >
-                        {transfer.toWarehouse.name}
-                      </Link>
+                    <TableCell className="px-3 text-xs">
+                      <div className="flex flex-wrap items-center gap-1">
+                        <Link
+                          href={`/warehouses/${transfer.fromWarehouseId}`}
+                          className="font-medium text-slate-800 hover:text-[#0b5da7] hover:underline"
+                        >
+                          {transfer.fromWarehouse.name}
+                        </Link>
+                        <span className="text-slate-400">→</span>
+                        <Link
+                          href={`/warehouses/${transfer.toWarehouseId}`}
+                          className="font-medium text-slate-800 hover:text-[#0b5da7] hover:underline"
+                        >
+                          {transfer.toWarehouse.name}
+                        </Link>
+                      </div>
                     </TableCell>
-                    <TableCell className="font-semibold">
+                    <TableCell className="px-3 font-semibold">
                       {transfer.quantity}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="px-3 whitespace-nowrap">
                       <Badge status={transfer.status} />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-xs text-slate-500">
+                    <TableCell className="px-3 whitespace-nowrap text-xs text-slate-500">
                       {formatDateTime(transfer.createdAt)}
                     </TableCell>
                   </TableRow>
