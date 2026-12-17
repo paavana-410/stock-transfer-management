@@ -41,6 +41,10 @@ Production-grade web application for managing warehouse inventory, product SKUs,
 
 ---
 
+## System Design
+
+![Stock Transfer Management System Design](docs/system-design.png)
+
 ## Architecture
 
 ```text

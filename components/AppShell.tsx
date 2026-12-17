@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [bellPinned, setBellPinned] = useState(false);
   const [telemetry, setTelemetry] = useState<SidebarTelemetry>({
@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       if (event.key === "Escape") {
         setBellOpen(false);
         setBellPinned(false);
-        setMobileOpen(false);
+        setSidebarOpen(false);
         return;
       }
 
@@ -288,34 +288,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 bg-[#0b5da7] text-white shadow-sm print:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-label="Toggle sidebar navigation"
-              className="inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 text-blue-100 hover:bg-white/10 hover:text-white lg:hidden"
-            >
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                {mobileOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
-            </button>
-
             <Link
               href="/"
               className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white"
             >
-              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-white/40">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-white/40">
                 <Image
                   src="/logo.png"
                   alt="Stock Transfer Management logo"
@@ -325,8 +302,34 @@ export function AppShell({ children }: { children: ReactNode }) {
                   priority
                 />
               </span>
-              <span className="truncate">Stock Transfer Management</span>
+              <span className="hidden truncate sm:inline">
+                Stock Transfer Management
+              </span>
             </Link>
+
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-expanded={sidebarOpen}
+              aria-controls="slide-sidebar"
+              aria-label="Toggle navigation menu"
+              className="inline-flex cursor-pointer items-center justify-center rounded-md bg-white/10 p-1.5 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden="true"
+              >
+                {sidebarOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
+            </button>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -465,39 +468,53 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden print:hidden">
-          <div
-            aria-hidden="true"
-            className="fixed inset-0 bg-slate-900/50"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white p-4 shadow-xl">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-              <span className="text-sm font-bold text-slate-900">Menu</span>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close navigation menu"
-                className="rounded p-1 text-slate-500 hover:bg-slate-100"
-              >
-                ×
-              </button>
+      <div
+        className={`fixed inset-0 z-50 print:hidden ${
+          sidebarOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+        aria-hidden={!sidebarOpen}
+      >
+        <div
+          className={`fixed inset-0 bg-slate-900/35 transition-opacity duration-200 ${
+            sidebarOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setSidebarOpen(false)}
+        />
+        <aside
+          id="slide-sidebar"
+          className={`fixed left-0 top-0 z-10 flex h-full w-64 max-w-[85vw] flex-col border-r border-slate-200 bg-white p-4 shadow-xl transition-transform duration-200 ease-out ${
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Image
+                src="/logo.png"
+                alt="Stock Transfer Management"
+                width={24}
+                height={24}
+                className="h-6 w-6 object-contain"
+              />
+              <span className="text-sm font-bold text-slate-900">
+                Stock Transfer
+              </span>
             </div>
-            {renderSidebarContent(() => setMobileOpen(false))}
-          </aside>
-        </div>
-      )}
-
-      <div className="mx-auto flex w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:py-7">
-        <aside className="hidden w-52 shrink-0 print:hidden lg:block">
-          <div className="sticky top-20 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
-            {renderSidebarContent()}
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close navigation menu"
+              className="cursor-pointer rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+            >
+              ×
+            </button>
           </div>
+          {renderSidebarContent(() => setSidebarOpen(false))}
         </aside>
-
-        <main className="min-w-0 flex-1">{children}</main>
       </div>
+
+      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-7">
+        {children}
+      </main>
     </div>
   );
 }
