@@ -288,25 +288,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 bg-[#0b5da7] text-white shadow-sm print:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-white/40">
-                <Image
-                  src="/logo.png"
-                  alt="Stock Transfer Management logo"
-                  width={32}
-                  height={32}
-                  className="h-8 w-8 object-contain"
-                  priority
-                />
-              </span>
-              <span className="hidden truncate sm:inline">
-                Stock Transfer Management
-              </span>
-            </Link>
-
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
@@ -330,6 +311,25 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </svg>
             </button>
+
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-white/40">
+                <Image
+                  src="/logo.png"
+                  alt="Stock Transfer Management logo"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 object-contain"
+                  priority
+                />
+              </span>
+              <span className="hidden truncate sm:inline">
+                Stock Transfer Management
+              </span>
+            </Link>
           </div>
 
           <div className="flex items-center gap-2.5">

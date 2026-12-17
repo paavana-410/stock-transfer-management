@@ -133,9 +133,6 @@ export default function DashboardPage() {
           <Link href="/reports">
             <Button variant="secondary">Reports</Button>
           </Link>
-          <Link href="/transfers/new">
-            <Button variant="accent">New Transfer</Button>
-          </Link>
         </div>
       </div>
 
