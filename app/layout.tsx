@@ -4,9 +4,8 @@ import { ToastProvider } from "@/components/Toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "StockFlow Pro — Stock Transfer Management",
-  description:
-    "Enterprise warehouse inventory and inter-warehouse stock transfer console",
+  title: "Stock Transfer Management",
+  description: "Warehouse inventory and stock transfer management system.",
 };
 
 export default function RootLayout({

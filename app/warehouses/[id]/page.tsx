@@ -279,12 +279,12 @@ export default function WarehouseDetailPage() {
               onClick={handleDownloadWarehouseStock}
               disabled={filteredStocks.length === 0}
             >
-              Download Excel (.csv)
+              Export Excel
             </Button>
             <Link
               href={`/transfers/new?from=${encodeURIComponent(warehouse.id)}`}
             >
-              <Button variant="accent">+ Transfer from {warehouse.name}</Button>
+              <Button variant="accent">New Transfer</Button>
             </Link>
           </div>
         </div>
@@ -294,7 +294,7 @@ export default function WarehouseDetailPage() {
         <Card>
           <CardContent>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Stocked SKUs
+              Stocked Products
             </p>
             <p className="mt-1 text-2xl font-bold text-slate-900">
               {warehouse.stocks.length}
@@ -304,7 +304,7 @@ export default function WarehouseDetailPage() {
         <Card>
           <CardContent>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Total Units on Hand
+              Total Units
             </p>
             <p className="mt-1 text-2xl font-bold text-[#0b5da7]">
               {totalUnits.toLocaleString()}
@@ -314,7 +314,7 @@ export default function WarehouseDetailPage() {
         <Card>
           <CardContent>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Low Stock SKUs (≤ 20)
+              Low Stock (≤ 20)
             </p>
             <p className="mt-1 text-2xl font-bold text-amber-600">
               {lowStockCount}

@@ -74,7 +74,7 @@ export default function DashboardPage() {
   }, [loadDashboard]);
 
   if (loading) {
-    return <Spinner label="Loading operations dashboard..." />;
+    return <Spinner label="Loading dashboard..." />;
   }
 
   if (error || !data) {
@@ -128,23 +128,25 @@ export default function DashboardPage() {
       ["Warehouse", "Location", "Product", "SKU", "Quantity"],
       rows
     );
-    showToast("Downloaded inventory snapshot for Excel", "success");
+    showToast("Inventory snapshot exported", "success");
   };
+
+  const warehouseWord =
+    data.warehouses.length === 1 ? "warehouse" : "warehouses";
+  const completedWord =
+    completedCount === 1 ? "completed transfer" : "completed transfers";
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
-            Operations Overview
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Stock Control Center
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Monitoring {totalUnits.toLocaleString()} total units across{" "}
-            {data.warehouses.length} warehouses and {completedCount} completed
-            transfers.
+            Total inventory: {totalUnits.toLocaleString()} units across{" "}
+            {data.warehouses.length} {warehouseWord} ({completedCount}{" "}
+            {completedWord}).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -156,13 +158,13 @@ export default function DashboardPage() {
             Refresh
           </Button>
           <Button variant="secondary" onClick={handleDownloadSnapshot}>
-            Download Excel (.csv)
+            Export Excel
           </Button>
           <Link href="/reports">
             <Button variant="secondary">Reports</Button>
           </Link>
           <Link href="/transfers/new">
-            <Button variant="accent">+ New Transfer</Button>
+            <Button variant="accent">New Transfer</Button>
           </Link>
         </div>
       </div>
@@ -174,12 +176,12 @@ export default function DashboardPage() {
           className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <p className="text-sm font-bold text-amber-900">
-              Low-Stock Alert: {lowStockItems.length} warehouse SKU
-              {lowStockItems.length === 1 ? "" : "s"} at ≤{" "}
+            <p className="text-sm font-semibold text-amber-950">
+              Low Stock Notice: {lowStockItems.length} inventory{" "}
+              {lowStockItems.length === 1 ? "record" : "records"} at or below{" "}
               {LOW_STOCK_THRESHOLD} units
             </p>
-            <p className="mt-0.5 text-xs text-amber-800">
+            <p className="mt-0.5 text-xs text-amber-900">
               {lowStockItems
                 .slice(0, 3)
                 .map(
@@ -197,12 +199,12 @@ export default function DashboardPage() {
               href={`/transfers/new?to=${encodeURIComponent(lowStockItems[0].warehouseId)}&product=${encodeURIComponent(lowStockItems[0].productId)}`}
             >
               <Button size="sm" variant="accent">
-                Restock {lowStockItems[0].warehouseName} →
+                Restock {lowStockItems[0].warehouseName}
               </Button>
             </Link>
             <Link href="/reports">
               <Button size="sm" variant="secondary">
-                View All Alerts
+                View Report
               </Button>
             </Link>
           </div>
@@ -221,7 +223,7 @@ export default function DashboardPage() {
                   {data.warehouses.length}
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#0b5da7] group-hover:underline">
-                  Manage locations →
+                  View all
                 </p>
               </div>
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-[#0b5da7]">
@@ -249,13 +251,13 @@ export default function DashboardPage() {
             <CardContent className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Products / SKUs
+                  Products
                 </p>
                 <p className="mt-1.5 text-3xl font-bold text-slate-900">
                   {data.products.length}
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#0b5da7] group-hover:underline">
-                  View catalog →
+                  View all
                 </p>
               </div>
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
@@ -289,7 +291,7 @@ export default function DashboardPage() {
                   {pendingCount}
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#0b5da7] group-hover:underline">
-                  Review queue →
+                  View pending
                 </p>
               </div>
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
@@ -317,13 +319,13 @@ export default function DashboardPage() {
             <CardContent className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  In-Transit
+                  In-Transit Transfers
                 </p>
                 <p className="mt-1.5 text-3xl font-bold text-[#0b5da7]">
                   {inTransitCount}
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#0b5da7] group-hover:underline">
-                  Track active →
+                  View in-transit
                 </p>
               </div>
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-[#0b5da7]">
@@ -357,17 +359,17 @@ export default function DashboardPage() {
               href="/transfers"
               className="text-sm font-semibold text-[#0b5da7] hover:underline"
             >
-              View all transfers →
+              View all
             </Link>
           </div>
 
           {recentTransfers.length === 0 ? (
             <EmptyState
-              title="No transfers yet"
-              description="Create a stock transfer to move inventory between warehouses."
+              title="No transfers recorded"
+              description="Create a transfer to move stock between warehouses."
               action={
                 <Link href="/transfers/new">
-                  <Button size="sm">Create Transfer</Button>
+                  <Button size="sm">New Transfer</Button>
                 </Link>
               }
             />
@@ -378,7 +380,7 @@ export default function DashboardPage() {
                   <TableHeaderCell>ID</TableHeaderCell>
                   <TableHeaderCell>Product</TableHeaderCell>
                   <TableHeaderCell>Route</TableHeaderCell>
-                  <TableHeaderCell>Qty</TableHeaderCell>
+                  <TableHeaderCell>Quantity</TableHeaderCell>
                   <TableHeaderCell>Status</TableHeaderCell>
                   <TableHeaderCell>Created</TableHeaderCell>
                 </TableRow>
@@ -440,13 +442,13 @@ export default function DashboardPage() {
               href="/warehouses"
               className="text-xs font-semibold text-[#0b5da7] hover:underline"
             >
-              All →
+              View all
             </Link>
           </CardHeader>
           <CardContent className="divide-y divide-slate-100 p-0">
             {data.warehouses.length === 0 ? (
               <div className="p-5 text-sm text-slate-500">
-                No warehouses configured yet.
+                No warehouses registered.
               </div>
             ) : (
               data.warehouses.map((warehouse) => {
@@ -468,7 +470,8 @@ export default function DashboardPage() {
                           {warehouse.name}
                         </div>
                         <div className="text-xs text-slate-500">
-                          {warehouse.location} · {warehouse.stocks.length} SKUs
+                          {warehouse.location} · {warehouse.stocks.length}{" "}
+                          {warehouse.stocks.length === 1 ? "product" : "products"}
                         </div>
                       </div>
                       <div className="text-right">

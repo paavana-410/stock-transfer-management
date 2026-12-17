@@ -1,4 +1,4 @@
-# Stock Transfer Management (StockFlow Pro)
+# Stock Transfer Management
 
 Full-stack Stock Transfer Management application built with Next.js (App Router, TypeScript), Tailwind CSS, PostgreSQL, Prisma, Zod, and Vitest.
 

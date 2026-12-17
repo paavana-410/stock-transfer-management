@@ -121,14 +121,11 @@ export default function ProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
-            Catalog Registry
-          </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Products
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Register SKUs and manage products available for warehouse transfers.
+            Manage product records and SKU identifiers.
           </p>
         </div>
         <Button
@@ -136,7 +133,7 @@ export default function ProductsPage() {
           onClick={handleDownloadExcel}
           disabled={filtered.length === 0}
         >
-          Download Excel (.csv)
+          Export Excel
         </Button>
       </div>
 
@@ -247,7 +244,7 @@ export default function ProductsPage() {
                     href={`/transfers/new?product=${encodeURIComponent(product.id)}`}
                   >
                     <Button size="sm" variant="secondary">
-                      Transfer SKU
+                      Create Transfer
                     </Button>
                   </Link>
                 </TableCell>

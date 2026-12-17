@@ -135,7 +135,7 @@ export default function ReportsPage() {
 
   const handleDownloadFullReport = () => {
     const lines: string[] = [];
-    lines.push("SECTION,STOCKFLOW PRO OPERATIONS REPORT");
+    lines.push("SECTION,OPERATIONS REPORT");
     lines.push(`Generated At,${escapeCsvCell(new Date().toISOString())}`);
     lines.push(
       `DB Health,${data.health.status} (${data.health.dbLatencyMs} ms)`
@@ -210,10 +210,10 @@ export default function ReportsPage() {
     }
 
     downloadRawCsv(
-      `stockflow-full-report-${new Date().toISOString().slice(0, 10)}.csv`,
+      `operations-report-${new Date().toISOString().slice(0, 10)}.csv`,
       lines
     );
-    showToast("Downloaded Full Operations Excel Report (.csv)", "success");
+    showToast("Full operations report exported", "success");
   };
 
   const handleDownloadStockMatrix = () => {
@@ -282,15 +282,12 @@ export default function ReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
-            Monitoring, Controlling &amp; Reporting
-          </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900">
-            Operations Reports &amp; Health
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Reports &amp; Monitoring
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Live database telemetry, stock threshold alerts, inventory matrix,
-            and direct Excel exports.
+            Database health status, inventory distribution, low-stock alerts,
+            and Excel exports.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -299,13 +296,13 @@ export default function ReportsPage() {
             loading={refreshing}
             onClick={() => void loadReports(true)}
           >
-            Run Health Check
+            Check Health
           </Button>
           <Button variant="secondary" onClick={() => window.print()}>
             Print Report
           </Button>
           <Button variant="accent" onClick={handleDownloadFullReport}>
-            Download Full Excel (.csv)
+            Export Full Report
           </Button>
         </div>
       </div>
@@ -382,7 +379,7 @@ export default function ReportsPage() {
 
       <Card className="print:hidden">
         <CardHeader>
-          <CardTitle>Direct Excel Downloads (.csv with UTF-8 BOM)</CardTitle>
+          <CardTitle>Excel Exports (.csv)</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Button variant="primary" onClick={handleDownloadFullReport}>
@@ -395,7 +392,7 @@ export default function ReportsPage() {
             Products Catalog
           </Button>
           <Button variant="secondary" onClick={handleDownloadTransfers}>
-            Transfers Ledger
+            Transfers History
           </Button>
         </CardContent>
       </Card>
@@ -447,12 +444,12 @@ export default function ReportsPage() {
 
         <Card>
           <CardHeader className="flex items-center justify-between">
-            <CardTitle>Active Transfer Queue (Controlling)</CardTitle>
+            <CardTitle>Active Transfers</CardTitle>
             <Link
               href="/transfers"
               className="text-xs font-semibold text-[#0b5da7] hover:underline"
             >
-              Manage all →
+              View all
             </Link>
           </CardHeader>
           <CardContent className="divide-y divide-slate-100 p-0">
@@ -488,7 +485,7 @@ export default function ReportsPage() {
 
       <div className="space-y-3">
         <h2 className="text-lg font-semibold text-slate-900">
-          Network Stock Matrix (Every Warehouse × Every SKU)
+          Inventory Matrix by Warehouse
         </h2>
         {data.products.length === 0 || data.warehouses.length === 0 ? (
           <EmptyState
@@ -559,7 +556,7 @@ export default function ReportsPage() {
 
       <div className="space-y-3">
         <h2 className="text-lg font-semibold text-slate-900">
-          Low-Stock Control Alerts (≤ {LOW_STOCK_THRESHOLD} units)
+          Low-Stock Alerts (≤ {LOW_STOCK_THRESHOLD} units)
         </h2>
         {lowStockAlerts.length === 0 ? (
           <EmptyState

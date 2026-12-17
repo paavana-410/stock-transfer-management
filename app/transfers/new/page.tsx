@@ -281,14 +281,14 @@ function NewTransferContent() {
           New Stock Transfer
         </h1>
         <p className="text-sm text-slate-600">
-          Transfers are created as Pending. Inventory moves atomically once
-          marked Completed.
+          New transfers are created with Pending status. Inventory balances
+          update upon completion.
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Transfer Order Details</CardTitle>
+          <CardTitle>Transfer Details</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
@@ -420,7 +420,7 @@ function NewTransferContent() {
 
               <Input
                 label="Notes (optional)"
-                placeholder="e.g. Monthly restock shipment"
+                placeholder="e.g. Monthly inventory replenishment"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 disabled={submitting}

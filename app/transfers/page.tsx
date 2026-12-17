@@ -225,14 +225,11 @@ function TransfersContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
-            Transfer Ledger
-          </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Transfers
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Track, filter, sort, and advance inter-warehouse stock movements.
+            Review, filter, and process inter-warehouse stock transfers.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -248,10 +245,10 @@ function TransfersContent() {
             onClick={handleExportCsv}
             disabled={sortedTransfers.length === 0}
           >
-            Download Excel (.csv)
+            Export Excel
           </Button>
           <Link href="/transfers/new">
-            <Button variant="accent">+ New Transfer</Button>
+            <Button variant="accent">New Transfer</Button>
           </Link>
         </div>
       </div>
@@ -410,7 +407,7 @@ function TransfersContent() {
                       <div>{formatDateTime(transfer.createdAt)}</div>
                       {transfer.completedAt && (
                         <div className="text-[11px] text-emerald-700">
-                          Done {formatDateTime(transfer.completedAt)}
+                          Completed {formatDateTime(transfer.completedAt)}
                         </div>
                       )}
                     </TableCell>
@@ -418,7 +415,7 @@ function TransfersContent() {
                       <div className="flex flex-wrap justify-end gap-2">
                         <Link href={`/transfers/${transfer.id}`}>
                           <Button size="sm" variant="ghost">
-                            Challan
+                            Details
                           </Button>
                         </Link>
                         {transfer.status === "PENDING" && (
@@ -435,7 +432,7 @@ function TransfersContent() {
                                 )
                               }
                             >
-                              Start transit
+                              Start Transit
                             </Button>
                             <Button
                               size="sm"
@@ -565,7 +562,7 @@ function TransfersContent() {
                 disabled={inFlightTransferId !== null}
                 onClick={() => setConfirmAction(null)}
               >
-                Keep as is
+                Close
               </Button>
               <Button
                 variant={

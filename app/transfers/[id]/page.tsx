@@ -135,7 +135,7 @@ export default function TransferDetailPage() {
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" onClick={handleDownloadRecord}>
-            Download Excel (.csv)
+            Export Excel
           </Button>
           <Button variant="secondary" onClick={() => window.print()}>
             Print / Save PDF
@@ -147,7 +147,7 @@ export default function TransferDetailPage() {
                 loading={inFlight}
                 onClick={() => void executeStatus("IN_TRANSIT")}
               >
-                Start transit
+                Start Transit
               </Button>
               <Button
                 variant="danger"
@@ -182,14 +182,14 @@ export default function TransferDetailPage() {
       <Card className="overflow-hidden print:border-slate-300 print:shadow-none">
         <CardHeader className="flex flex-col gap-3 bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
-              Inter-Warehouse Stock Transfer Note
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Transfer Record
             </p>
             <CardTitle className="mt-0.5 text-xl">
               Transfer #{formatShortId(transfer.id)}
             </CardTitle>
             <p className="mt-0.5 font-mono text-xs text-slate-500">
-              Full ID: {transfer.id}
+              ID: {transfer.id}
             </p>
           </div>
           <Badge status={transfer.status} />
@@ -369,7 +369,7 @@ export default function TransferDetailPage() {
               disabled={inFlight}
               onClick={() => setConfirmTarget(null)}
             >
-              Keep as is
+              Close
             </Button>
             <Button
               variant={confirmTarget === "COMPLETED" ? "primary" : "danger"}

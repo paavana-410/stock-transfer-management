@@ -35,14 +35,14 @@ export function Navbar() {
               <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-white/40">
                 <Image
                   src="/logo.png"
-                  alt="StockFlow Pro logo"
+                  alt="Stock Transfer Management logo"
                   width={32}
                   height={32}
                   className="h-8 w-8 object-contain"
                   priority
                 />
               </span>
-              <span>StockFlow Pro</span>
+              <span>Stock Transfer Management</span>
             </Link>
 
             <nav
@@ -73,7 +73,7 @@ export function Navbar() {
               href="/transfers/new"
               className="inline-flex items-center gap-1.5 rounded-md bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-xs transition-colors hover:bg-amber-300 sm:text-sm"
             >
-              <span>+ New Transfer</span>
+              <span>New Transfer</span>
             </Link>
 
             <button

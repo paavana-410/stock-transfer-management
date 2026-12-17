@@ -58,15 +58,12 @@ export default function DocsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
-          System Documentation
-        </p>
-        <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900">
-          Operations Guide &amp; API Reference
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          Documentation
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Business rules, transfer state transitions, and REST endpoints for
-          StockFlow Pro.
+          Transfer workflow rules, transaction guarantees, and REST API
+          reference.
         </p>
       </div>
 
@@ -116,7 +113,7 @@ export default function DocsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Atomic Stock Movement &amp; Exports</CardTitle>
+            <CardTitle>Transaction Behavior &amp; Exports</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-slate-700">
             <p>

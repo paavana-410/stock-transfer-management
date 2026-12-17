@@ -124,14 +124,11 @@ export default function WarehousesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
-            Facility Network
-          </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Warehouses
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Manage storage hubs and inspect stock balances per location.
+            Manage warehouse locations and review inventory balances.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -140,9 +137,9 @@ export default function WarehousesPage() {
             onClick={handleDownloadExcel}
             disabled={filtered.length === 0}
           >
-            Download Excel (.csv)
+            Export Excel
           </Button>
-          <Button onClick={openModal}>+ New Warehouse</Button>
+          <Button onClick={openModal}>New Warehouse</Button>
         </div>
       </div>
 
@@ -220,12 +217,12 @@ export default function WarehousesPage() {
                       href={`/transfers/new?from=${encodeURIComponent(warehouse.id)}`}
                     >
                       <Button size="sm" variant="secondary">
-                        Transfer out
+                        Transfer
                       </Button>
                     </Link>
                     <Link href={`/warehouses/${warehouse.id}`}>
                       <Button size="sm" variant="primary">
-                        Manage stock
+                        View Stock
                       </Button>
                     </Link>
                   </div>
