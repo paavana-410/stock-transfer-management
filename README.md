@@ -25,7 +25,7 @@ Production-grade web application for managing warehouse inventory, product SKUs,
     3. Upserts destination warehouse stock, incrementing `quantity`.
   - Cancelling a transfer never alters stock.
 - **Monitoring, Reporting & Exports**:
-  - Live database health endpoint (`/api/health`) and status sidebar with working keyboard shortcuts (`Alt+1`–`Alt+6`, `Alt+N`).
+  - Live database health endpoint (`/api/health`) and compact sidebar navigation with keyboard shortcuts (`Alt+1`–`Alt+5`, `Alt+N`).
   - Notification bell popover surfacing low-stock alerts (`<= 20` units) with direct restock shortcuts.
   - Printable delivery note view (`/transfers/[id]`) and Excel-ready UTF-8 BOM `.csv` exports across Dashboard, Warehouses, Products, Transfers, and Reports (`/reports`).
 
@@ -46,7 +46,6 @@ Production-grade web application for managing warehouse inventory, product SKUs,
 ```text
 app/
   api/               # Thin Next.js Route Handlers (Zod validation -> service -> JSON { error })
-  docs/              # Built-in REST API & workflow documentation page (/docs)
   products/          # Product catalog & SKU creation (/products)
   reports/           # Monitoring, stock matrix, low-stock alerts & Excel exports (/reports)
   transfers/         # History ledger (/transfers), creation (/transfers/new), delivery note (/transfers/[id])
