@@ -206,5 +206,5 @@ export async function updateTransferStatus(
       where: { id },
       include: transferInclude,
     });
-  });
+  }, { maxWait: 10_000, timeout: 15_000 });
 }
