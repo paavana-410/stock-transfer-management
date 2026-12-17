@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransferStatus {
+  PENDING
+  IN_TRANSIT
+  COMPLETED
+  CANCELLED
+}
+
+model Warehouse {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  location  String
+  createdAt DateTime @default(now())
+
+  stocks        Stock[]
+  transfersFrom Transfer[] @relation("TransfersFrom")
+  transfersTo   Transfer[] @relation("TransfersTo")
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  name      String
+  sku       String   @unique
+  createdAt DateTime @default(now())
+
+  stocks    Stock[]
+  transfers Transfer[]
+}
+
+model Stock {
+  id          String @id @default(cuid())
+  warehouseId String
+  productId   String
+  quantity    Int
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([warehouseId, productId])
+}
+
+model Transfer {
+  id              String         @id @default(cuid())
+  fromWarehouseId String
+  toWarehouseId   String
+  productId       String
+  quantity        Int
+  status          TransferStatus @default(PENDING)
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  completedAt     DateTime?
+
+  fromWarehouse Warehouse @relation("TransfersFrom", fields: [fromWarehouseId], references: [id])
+  toWarehouse   Warehouse @relation("TransfersTo", fields: [toWarehouseId], references: [id])
+  product       Product   @relation(fields: [productId], references: [id])
+
+  @@index([status])
+  @@index([createdAt])
+}
