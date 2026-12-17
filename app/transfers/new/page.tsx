@@ -33,6 +33,7 @@ function NewTransferContent() {
   const { showToast } = useToast();
 
   const initialFrom = searchParams.get("from") ?? "";
+  const initialTo = searchParams.get("to") ?? "";
   const initialProduct = searchParams.get("product") ?? "";
 
   const [warehouses, setWarehouses] = useState<WarehouseDto[]>([]);
@@ -41,7 +42,9 @@ function NewTransferContent() {
   const [error, setError] = useState<string | null>(null);
 
   const [fromWarehouseId, setFromWarehouseId] = useState(initialFrom);
-  const [toWarehouseId, setToWarehouseId] = useState("");
+  const [toWarehouseId, setToWarehouseId] = useState(
+    initialTo && initialTo !== initialFrom ? initialTo : ""
+  );
   const [productId, setProductId] = useState(initialProduct);
   const [quantity, setQuantity] = useState("");
   const [notes, setNotes] = useState("");
@@ -72,6 +75,12 @@ function NewTransferContent() {
         setFromWarehouseId("");
       }
       if (
+        initialTo &&
+        !warehouseList.some((warehouse) => warehouse.id === initialTo)
+      ) {
+        setToWarehouseId("");
+      }
+      if (
         initialProduct &&
         !productList.some((product) => product.id === initialProduct)
       ) {
@@ -84,7 +93,7 @@ function NewTransferContent() {
     } finally {
       setLoading(false);
     }
-  }, [showToast, initialFrom, initialProduct]);
+  }, [showToast, initialFrom, initialTo, initialProduct]);
 
   useEffect(() => {
     void loadOptions();

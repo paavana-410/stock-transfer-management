@@ -1,5 +1,6 @@
 import type {
   ApiErrorPayload,
+  HealthStatusDto,
   ProductDto,
   StockWithProductDto,
   TransferDto,
@@ -139,6 +140,11 @@ export const apiClient = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  getTransfer: (id: string) =>
+    requestJson<TransferDto>(`/api/transfers/${encodeURIComponent(id)}`),
+
+  getHealth: () => requestJson<HealthStatusDto>("/api/health"),
 
   listTransfers: (filters?: {
     status?: TransferStatusValue | "";

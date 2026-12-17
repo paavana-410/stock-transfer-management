@@ -45,6 +45,29 @@ export async function listTransfers(query: ListTransfersQuery) {
   });
 }
 
+export async function getTransferById(id: string) {
+  const transfer = await prisma.transfer.findUnique({
+    where: { id },
+    include: {
+      fromWarehouse: {
+        select: { id: true, name: true, location: true },
+      },
+      toWarehouse: {
+        select: { id: true, name: true, location: true },
+      },
+      product: {
+        select: { id: true, name: true, sku: true },
+      },
+    },
+  });
+
+  if (!transfer) {
+    throw new NotFoundError("Transfer not found", "TRANSFER_NOT_FOUND");
+  }
+
+  return transfer;
+}
+
 export async function createTransfer(input: CreateTransferInput) {
   if (input.fromWarehouseId === input.toWarehouseId) {
     throw new ValidationError(

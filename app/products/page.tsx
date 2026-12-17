@@ -18,6 +18,7 @@ import {
 } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime } from "@/lib/format";
 import type { ProductDto } from "@/types";
 
@@ -103,18 +104,40 @@ export default function ProductsPage() {
     return p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
   });
 
+  const handleDownloadExcel = () => {
+    if (filtered.length === 0) {
+      showToast("No products to export", "info");
+      return;
+    }
+    downloadExcelCsv(
+      `products-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Product ID", "Product Name", "SKU", "Created At"],
+      filtered.map((p) => [p.id, p.name, p.sku, p.createdAt])
+    );
+    showToast(`Downloaded ${filtered.length} products for Excel`, "success");
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
-          Catalog Registry
-        </p>
-        <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900">
-          Products
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Register SKUs and manage products available for warehouse transfers.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#0b5da7]">
+            Catalog Registry
+          </p>
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900">
+            Products
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Register SKUs and manage products available for warehouse transfers.
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          onClick={handleDownloadExcel}
+          disabled={filtered.length === 0}
+        >
+          Download Excel (.csv)
+        </Button>
       </div>
 
       <Card>

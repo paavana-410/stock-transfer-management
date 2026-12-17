@@ -18,6 +18,7 @@ import {
 } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime } from "@/lib/format";
 import type { WarehouseDto } from "@/types";
 
@@ -106,6 +107,19 @@ export default function WarehousesPage() {
     );
   });
 
+  const handleDownloadExcel = () => {
+    if (filtered.length === 0) {
+      showToast("No warehouses to export", "info");
+      return;
+    }
+    downloadExcelCsv(
+      `warehouses-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Warehouse ID", "Name", "Location", "Created At"],
+      filtered.map((w) => [w.id, w.name, w.location, w.createdAt])
+    );
+    showToast(`Downloaded ${filtered.length} warehouses for Excel`, "success");
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -120,7 +134,16 @@ export default function WarehousesPage() {
             Manage storage hubs and inspect stock balances per location.
           </p>
         </div>
-        <Button onClick={openModal}>+ New Warehouse</Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            onClick={handleDownloadExcel}
+            disabled={filtered.length === 0}
+          >
+            Download Excel (.csv)
+          </Button>
+          <Button onClick={openModal}>+ New Warehouse</Button>
+        </div>
       </div>
 
       {!loading && !error && warehouses.length > 0 && (

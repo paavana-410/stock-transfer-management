@@ -18,6 +18,7 @@ import {
 } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime, formatShortId } from "@/lib/format";
 import type { ProductDto, TransferDto, WarehouseDetailDto } from "@/types";
 
@@ -26,6 +27,8 @@ interface DashboardState {
   products: ProductDto[];
   transfers: TransferDto[];
 }
+
+const LOW_STOCK_THRESHOLD = 20;
 
 export default function DashboardPage() {
   const { showToast } = useToast();
@@ -96,7 +99,37 @@ export default function DashboardPage() {
     (acc, w) => acc + w.stocks.reduce((sum, s) => sum + s.quantity, 0),
     0
   );
+  const lowStockItems = data.warehouses.flatMap((w) =>
+    w.stocks
+      .filter((s) => s.quantity <= LOW_STOCK_THRESHOLD)
+      .map((s) => ({
+        warehouseId: w.id,
+        warehouseName: w.name,
+        productId: s.productId,
+        productName: s.product.name,
+        sku: s.product.sku,
+        quantity: s.quantity,
+      }))
+  );
   const recentTransfers = data.transfers.slice(0, 5);
+
+  const handleDownloadSnapshot = () => {
+    const rows = data.warehouses.flatMap((w) =>
+      w.stocks.map((s) => [
+        w.name,
+        w.location,
+        s.product.name,
+        s.product.sku,
+        s.quantity,
+      ])
+    );
+    downloadExcelCsv(
+      `inventory-snapshot-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Warehouse", "Location", "Product", "SKU", "Quantity"],
+      rows
+    );
+    showToast("Downloaded inventory snapshot for Excel", "success");
+  };
 
   return (
     <div className="space-y-6">
@@ -114,7 +147,7 @@ export default function DashboardPage() {
             transfers.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="secondary"
             loading={refreshing}
@@ -122,11 +155,59 @@ export default function DashboardPage() {
           >
             Refresh
           </Button>
+          <Button variant="secondary" onClick={handleDownloadSnapshot}>
+            Download Excel (.csv)
+          </Button>
+          <Link href="/reports">
+            <Button variant="secondary">Reports</Button>
+          </Link>
           <Link href="/transfers/new">
             <Button variant="accent">+ New Transfer</Button>
           </Link>
         </div>
       </div>
+
+      {lowStockItems.length > 0 && (
+        <div
+          role="region"
+          aria-label="Low stock alerts"
+          className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p className="text-sm font-bold text-amber-900">
+              Low-Stock Alert: {lowStockItems.length} warehouse SKU
+              {lowStockItems.length === 1 ? "" : "s"} at ≤{" "}
+              {LOW_STOCK_THRESHOLD} units
+            </p>
+            <p className="mt-0.5 text-xs text-amber-800">
+              {lowStockItems
+                .slice(0, 3)
+                .map(
+                  (item) =>
+                    `${item.warehouseName}: ${item.productName} (${item.quantity})`
+                )
+                .join(" · ")}
+              {lowStockItems.length > 3
+                ? ` · +${lowStockItems.length - 3} more`
+                : ""}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/transfers/new?to=${encodeURIComponent(lowStockItems[0].warehouseId)}&product=${encodeURIComponent(lowStockItems[0].productId)}`}
+            >
+              <Button size="sm" variant="accent">
+                Restock {lowStockItems[0].warehouseName} →
+              </Button>
+            </Link>
+            <Link href="/reports">
+              <Button size="sm" variant="secondary">
+                View All Alerts
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/warehouses" className="group block">
@@ -305,8 +386,13 @@ export default function DashboardPage() {
               <TableBody>
                 {recentTransfers.map((transfer) => (
                   <TableRow key={transfer.id}>
-                    <TableCell className="font-mono text-xs text-slate-500">
-                      {formatShortId(transfer.id)}
+                    <TableCell>
+                      <Link
+                        href={`/transfers/${transfer.id}`}
+                        className="font-mono text-xs font-semibold text-[#0b5da7] hover:underline"
+                      >
+                        {formatShortId(transfer.id)}
+                      </Link>
                     </TableCell>
                     <TableCell>
                       <div className="font-medium text-slate-900">
@@ -368,25 +454,37 @@ export default function DashboardPage() {
                   (sum, s) => sum + s.quantity,
                   0
                 );
+                const pct =
+                  totalUnits > 0 ? Math.round((units / totalUnits) * 100) : 0;
                 return (
                   <Link
                     key={warehouse.id}
                     href={`/warehouses/${warehouse.id}`}
-                    className="flex items-center justify-between px-5 py-3.5 transition-colors hover:bg-slate-50"
+                    className="block px-5 py-3.5 transition-colors hover:bg-slate-50"
                   >
-                    <div>
-                      <div className="text-sm font-semibold text-slate-900">
-                        {warehouse.name}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-semibold text-slate-900">
+                          {warehouse.name}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {warehouse.location} · {warehouse.stocks.length} SKUs
+                        </div>
                       </div>
-                      <div className="text-xs text-slate-500">
-                        {warehouse.location} · {warehouse.stocks.length} SKUs
+                      <div className="text-right">
+                        <div className="text-sm font-bold text-[#0b5da7]">
+                          {units.toLocaleString()}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          units ({pct}%)
+                        </div>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-sm font-bold text-[#0b5da7]">
-                        {units.toLocaleString()}
-                      </div>
-                      <div className="text-[11px] text-slate-400">units</div>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-[#0b5da7]"
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </Link>
                 );

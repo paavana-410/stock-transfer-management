@@ -10,6 +10,8 @@ const navItems = [
   { href: "/warehouses", label: "Warehouses" },
   { href: "/products", label: "Products" },
   { href: "/transfers", label: "Transfers" },
+  { href: "/reports", label: "Reports" },
+  { href: "/docs", label: "Docs" },
 ];
 
 export function Navbar() {
@@ -22,26 +24,7 @@ export function Navbar() {
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 shadow-sm">
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs text-slate-600 sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-            <span className="font-medium text-slate-700">
-              Inventory &amp; Inter-Warehouse Logistics
-            </span>
-          </div>
-          <div className="hidden items-center gap-4 sm:flex">
-            <Link href="/warehouses" className="hover:text-[#0b5da7]">
-              Stock Directory
-            </Link>
-            <Link href="/transfers" className="hover:text-[#0b5da7]">
-              Audit Ledger
-            </Link>
-          </div>
-        </div>
-      </div>
-
+    <header className="sticky top-0 z-40 shadow-sm print:hidden">
       <div className="bg-[#0b5da7] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">

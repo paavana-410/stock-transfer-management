@@ -20,8 +20,11 @@ import {
 } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { apiClient, getErrorMessage } from "@/lib/api-client";
+import { downloadExcelCsv } from "@/lib/export";
 import { formatDateTime } from "@/lib/format";
 import type { ProductDto, WarehouseDetailDto } from "@/types";
+
+type AdjustmentMode = "exact" | "delta";
 
 export default function WarehouseDetailPage() {
   const params = useParams<{ id: string }>();
@@ -33,10 +36,12 @@ export default function WarehouseDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [mode, setMode] = useState<AdjustmentMode>("exact");
 
   const [rowQuantities, setRowQuantities] = useState<Record<string, string>>(
     {}
   );
+  const [rowDeltas, setRowDeltas] = useState<Record<string, string>>({});
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [savingProductId, setSavingProductId] = useState<string | null>(null);
 
@@ -60,10 +65,13 @@ export default function WarehouseDetailPage() {
       setProducts(productList);
 
       const initialQty: Record<string, string> = {};
+      const initialDelta: Record<string, string> = {};
       for (const stock of detail.stocks) {
         initialQty[stock.productId] = String(stock.quantity);
+        initialDelta[stock.productId] = "";
       }
       setRowQuantities(initialQty);
+      setRowDeltas(initialDelta);
       setRowErrors({});
     } catch (err) {
       const message = getErrorMessage(err);
@@ -111,6 +119,54 @@ export default function WarehouseDetailPage() {
         quantity: parsed,
       });
       showToast(`Updated ${productName} stock to ${parsed}`, "success");
+      await loadData();
+    } catch (err) {
+      showToast(getErrorMessage(err), "error");
+    } finally {
+      setSavingProductId(null);
+    }
+  };
+
+  const handleAdjustRowDelta = async (
+    productId: string,
+    productName: string,
+    currentQty: number
+  ) => {
+    const rawDelta = (rowDeltas[productId] ?? "").trim();
+    const delta = Number(rawDelta);
+    if (!rawDelta || !Number.isInteger(delta) || delta === 0) {
+      setRowErrors((prev) => ({
+        ...prev,
+        [productId]: "Enter a non-zero integer (e.g. 10 or -5)",
+      }));
+      return;
+    }
+
+    const nextQty = currentQty + delta;
+    if (nextQty < 0) {
+      setRowErrors((prev) => ({
+        ...prev,
+        [productId]: `Result cannot be below 0 (current: ${currentQty})`,
+      }));
+      return;
+    }
+
+    setSavingProductId(productId);
+    setRowErrors((prev) => {
+      const next = { ...prev };
+      delete next[productId];
+      return next;
+    });
+    try {
+      await apiClient.upsertStock(warehouseId, {
+        productId,
+        quantity: nextQty,
+      });
+      const sign = delta > 0 ? `+${delta}` : String(delta);
+      showToast(
+        `Adjusted ${productName} by ${sign} -> ${nextQty} units`,
+        "success"
+      );
       await loadData();
     } catch (err) {
       showToast(getErrorMessage(err), "error");
@@ -179,6 +235,25 @@ export default function WarehouseDetailPage() {
     );
   });
 
+  const handleDownloadWarehouseStock = () => {
+    if (filteredStocks.length === 0) {
+      showToast("No stock rows to export", "info");
+      return;
+    }
+    downloadExcelCsv(
+      `${warehouse.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-stock-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Warehouse", "Location", "Product", "SKU", "Quantity"],
+      filteredStocks.map((s) => [
+        warehouse.name,
+        warehouse.location,
+        s.product.name,
+        s.product.sku,
+        s.quantity,
+      ])
+    );
+    showToast(`Downloaded ${warehouse.name} stock sheet for Excel`, "success");
+  };
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -198,11 +273,20 @@ export default function WarehouseDetailPage() {
               {formatDateTime(warehouse.createdAt)}
             </p>
           </div>
-          <Link
-            href={`/transfers/new?from=${encodeURIComponent(warehouse.id)}`}
-          >
-            <Button variant="accent">+ Transfer from {warehouse.name}</Button>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={handleDownloadWarehouseStock}
+              disabled={filteredStocks.length === 0}
+            >
+              Download Excel (.csv)
+            </Button>
+            <Link
+              href={`/transfers/new?from=${encodeURIComponent(warehouse.id)}`}
+            >
+              <Button variant="accent">+ Transfer from {warehouse.name}</Button>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -305,9 +389,41 @@ export default function WarehouseDetailPage() {
 
       <div className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Warehouse Inventory
-          </h2>
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Warehouse Inventory
+            </h2>
+            <div className="mt-1.5 inline-flex rounded-md border border-slate-200 bg-white p-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("exact");
+                  setRowErrors({});
+                }}
+                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  mode === "exact"
+                    ? "bg-[#0b5da7] text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Set Exact Qty
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("delta");
+                  setRowErrors({});
+                }}
+                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  mode === "delta"
+                    ? "bg-[#0b5da7] text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Adjust (+/-)
+              </button>
+            </div>
+          </div>
           {warehouse.stocks.length > 0 && (
             <div className="w-full sm:w-64">
               <Input
@@ -346,7 +462,9 @@ export default function WarehouseDetailPage() {
                 <TableHeaderCell>Product</TableHeaderCell>
                 <TableHeaderCell>SKU</TableHeaderCell>
                 <TableHeaderCell>Current Stock</TableHeaderCell>
-                <TableHeaderCell>Set Quantity</TableHeaderCell>
+                <TableHeaderCell>
+                  {mode === "exact" ? "Set Quantity" : "Adjust (+/-)"}
+                </TableHeaderCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -377,50 +495,98 @@ export default function WarehouseDetailPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col gap-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <label htmlFor={inputId} className="sr-only">
-                            Quantity for {stock.product.name}
-                          </label>
-                          <input
-                            id={inputId}
-                            type="number"
-                            min={0}
-                            step={1}
-                            value={rowQuantities[stock.productId] ?? ""}
-                            onChange={(e) => {
-                              setRowQuantities((prev) => ({
-                                ...prev,
-                                [stock.productId]: e.target.value,
-                              }));
-                              setRowErrors((prev) => {
-                                if (!prev[stock.productId]) return prev;
-                                const next = { ...prev };
-                                delete next[stock.productId];
-                                return next;
-                              });
-                            }}
-                            disabled={isSaving}
-                            aria-invalid={rowError ? true : undefined}
-                            className={`w-24 rounded-md border px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 ${
-                              rowError
-                                ? "border-red-500 focus:ring-red-200"
-                                : "border-slate-300 focus:border-[#0b5da7] focus:ring-blue-200"
-                            }`}
-                          />
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            loading={isSaving}
-                            onClick={() =>
-                              void handleSetRowQuantity(
-                                stock.productId,
-                                stock.product.name
-                              )
-                            }
-                          >
-                            Set quantity
-                          </Button>
-                        </div>
+                        {mode === "exact" ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label htmlFor={inputId} className="sr-only">
+                              Quantity for {stock.product.name}
+                            </label>
+                            <input
+                              id={inputId}
+                              type="number"
+                              min={0}
+                              step={1}
+                              value={rowQuantities[stock.productId] ?? ""}
+                              onChange={(e) => {
+                                setRowQuantities((prev) => ({
+                                  ...prev,
+                                  [stock.productId]: e.target.value,
+                                }));
+                                setRowErrors((prev) => {
+                                  if (!prev[stock.productId]) return prev;
+                                  const next = { ...prev };
+                                  delete next[stock.productId];
+                                  return next;
+                                });
+                              }}
+                              disabled={isSaving}
+                              aria-invalid={rowError ? true : undefined}
+                              className={`w-24 rounded-md border px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 ${
+                                rowError
+                                  ? "border-red-500 focus:ring-red-200"
+                                  : "border-slate-300 focus:border-[#0b5da7] focus:ring-blue-200"
+                              }`}
+                            />
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              loading={isSaving}
+                              onClick={() =>
+                                void handleSetRowQuantity(
+                                  stock.productId,
+                                  stock.product.name
+                                )
+                              }
+                            >
+                              Set quantity
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label htmlFor={inputId} className="sr-only">
+                              Delta adjustment for {stock.product.name}
+                            </label>
+                            <input
+                              id={inputId}
+                              type="number"
+                              step={1}
+                              placeholder="+10 / -5"
+                              value={rowDeltas[stock.productId] ?? ""}
+                              onChange={(e) => {
+                                setRowDeltas((prev) => ({
+                                  ...prev,
+                                  [stock.productId]: e.target.value,
+                                }));
+                                setRowErrors((prev) => {
+                                  if (!prev[stock.productId]) return prev;
+                                  const next = { ...prev };
+                                  delete next[stock.productId];
+                                  return next;
+                                });
+                              }}
+                              disabled={isSaving}
+                              aria-invalid={rowError ? true : undefined}
+                              className={`w-28 rounded-md border px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 ${
+                                rowError
+                                  ? "border-red-500 focus:ring-red-200"
+                                  : "border-slate-300 focus:border-[#0b5da7] focus:ring-blue-200"
+                              }`}
+                            />
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              loading={isSaving}
+                              onClick={() =>
+                                void handleAdjustRowDelta(
+                                  stock.productId,
+                                  stock.product.name,
+                                  stock.quantity
+                                )
+                              }
+                            >
+                              Apply delta
+                            </Button>
+                          </div>
+                        )}
                         {rowError && (
                           <p role="alert" className="text-xs text-red-600">
                             {rowError}

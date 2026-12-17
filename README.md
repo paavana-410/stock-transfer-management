@@ -30,7 +30,7 @@ Full-stack Stock Transfer Management application built with Next.js (App Router,
 
 ## Project Structure
 
-- `app/` — Pages (`/`, `/warehouses`, `/warehouses/[id]`, `/products`, `/transfers`, `/transfers/new`) and thin API route handlers (`app/api/**`)
+- `app/` — Pages (`/`, `/warehouses`, `/warehouses/[id]`, `/products`, `/transfers`, `/transfers/new`, `/transfers/[id]`, `/reports`, `/docs`) and thin API route handlers (`app/api/**`)
 - `components/` — Reusable Tailwind UI components (`Button`, `Input`, `Select`, `Card`, `Badge`, `Table`, `Modal`, `Toast`, `Spinner`, `EmptyState`, `ErrorState`, `Navbar`)
 - `lib/` — Prisma singleton (`db.ts`), `AppError` hierarchy (`errors.ts`), Zod schemas (`validators.ts`), pure state machine (`transfer-rules.ts`), typed fetch client (`api-client.ts`), and formatters (`format.ts`)
 - `services/` — Business logic (`warehouse.service.ts`, `product.service.ts`, `stock.service.ts`, `transfer.service.ts`)
@@ -41,6 +41,7 @@ Full-stack Stock Transfer Management application built with Next.js (App Router,
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
+| `GET` | `/api/health` | Database connectivity, latency (ms), and counts |
 | `GET` | `/api/warehouses` | List all warehouses |
 | `POST` | `/api/warehouses` | Create a warehouse (`{ name, location }`) |
 | `GET` | `/api/warehouses/[id]` | Get warehouse details with stocked products |
@@ -49,6 +50,7 @@ Full-stack Stock Transfer Management application built with Next.js (App Router,
 | `POST` | `/api/products` | Create a product (`{ name, sku }`) |
 | `GET` | `/api/transfers` | List transfers newest-first (`?status=&warehouseId=`) |
 | `POST` | `/api/transfers` | Create a `PENDING` transfer |
+| `GET` | `/api/transfers/[id]` | Get single transfer delivery note details |
 | `PATCH` | `/api/transfers/[id]/status` | Transition transfer status (`{ status }`) |
 
 Errors are returned consistently as `{ error: { code, message } }`.
