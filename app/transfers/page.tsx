@@ -57,7 +57,6 @@ function TransfersContent() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [inFlightTransferId, setInFlightTransferId] = useState<string | null>(
@@ -67,10 +66,8 @@ function TransfersContent() {
     useState<PendingConfirmation | null>(null);
 
   const loadData = useCallback(
-    async (isRefresh = false) => {
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
+    async (silent = false) => {
+      if (!silent) {
         setLoading(true);
       }
       setError(null);
@@ -90,7 +87,6 @@ function TransfersContent() {
         showToast(message, "error");
       } finally {
         setLoading(false);
-        setRefreshing(false);
       }
     },
     [statusFilter, warehouseFilter, showToast]
@@ -235,13 +231,6 @@ function TransfersContent() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            loading={refreshing}
-            onClick={() => void loadData(true)}
-          >
-            Refresh
-          </Button>
           <Button
             variant="secondary"
             onClick={handleExportCsv}

@@ -32,43 +32,34 @@ export default function DashboardPage() {
   const { showToast } = useToast();
   const [data, setData] = useState<DashboardState | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadDashboard = useCallback(
-    async (isRefresh = false) => {
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-      setError(null);
-      try {
-        const [warehouseList, products, transfers] = await Promise.all([
-          apiClient.listWarehouses(),
-          apiClient.listProducts(),
-          apiClient.listTransfers(),
-        ]);
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [warehouseList, products, transfers] = await Promise.all([
+        apiClient.listWarehouses(),
+        apiClient.listProducts(),
+        apiClient.listTransfers(),
+      ]);
 
-        const warehouseDetails = await Promise.all(
-          warehouseList.map((w) => apiClient.getWarehouse(w.id))
-        );
+      const warehouseDetails = await Promise.all(
+        warehouseList.map((w) => apiClient.getWarehouse(w.id))
+      );
 
-        setData({ warehouses: warehouseDetails, products, transfers });
-      } catch (err) {
-        const message = getErrorMessage(err);
-        setError(message);
-        showToast(message, "error");
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [showToast]
-  );
+      setData({ warehouses: warehouseDetails, products, transfers });
+    } catch (err) {
+      const message = getErrorMessage(err);
+      setError(message);
+      showToast(message, "error");
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
 
   useEffect(() => {
-    void loadDashboard(false);
+    void loadDashboard();
   }, [loadDashboard]);
 
   if (loading) {
@@ -79,7 +70,7 @@ export default function DashboardPage() {
     return (
       <ErrorState
         message={error ?? "Unable to load dashboard"}
-        onRetry={() => void loadDashboard(false)}
+        onRetry={() => void loadDashboard()}
       />
     );
   }
@@ -136,13 +127,6 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            loading={refreshing}
-            onClick={() => void loadDashboard(true)}
-          >
-            Refresh
-          </Button>
           <Button variant="secondary" onClick={handleDownloadSnapshot}>
             Export Excel
           </Button>
@@ -156,9 +140,9 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/warehouses" className="group block">
-          <Card className="transition-all group-hover:border-[#0b5da7]/50 group-hover:shadow-sm">
-            <CardContent className="flex items-center justify-between">
+        <Link href="/warehouses" className="group block h-full">
+          <Card className="h-full transition-all group-hover:border-[#0b5da7]/50 group-hover:shadow-sm">
+            <CardContent className="flex h-full items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Warehouses
@@ -170,7 +154,7 @@ export default function DashboardPage() {
                   View all
                 </p>
               </div>
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-[#0b5da7]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#0b5da7]">
                 <svg
                   className="h-5 w-5"
                   viewBox="0 0 24 24"
@@ -190,9 +174,9 @@ export default function DashboardPage() {
           </Card>
         </Link>
 
-        <Link href="/products" className="group block">
-          <Card className="transition-all group-hover:border-[#0b5da7]/50 group-hover:shadow-sm">
-            <CardContent className="flex items-center justify-between">
+        <Link href="/products" className="group block h-full">
+          <Card className="h-full transition-all group-hover:border-[#0b5da7]/50 group-hover:shadow-sm">
+            <CardContent className="flex h-full items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Products
@@ -204,7 +188,7 @@ export default function DashboardPage() {
                   View all
                 </p>
               </div>
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                 <svg
                   className="h-5 w-5"
                   viewBox="0 0 24 24"
@@ -224,9 +208,9 @@ export default function DashboardPage() {
           </Card>
         </Link>
 
-        <Link href="/transfers?status=PENDING" className="group block">
-          <Card className="transition-all group-hover:border-[#0b5da7]/50 group-hover:shadow-sm">
-            <CardContent className="flex items-center justify-between">
+        <Link href="/transfers?status=PENDING" className="group block h-full">
+          <Card className="h-full transition-all group-hover:border-[#0b5da7]/50 group-hover:shadow-sm">
+            <CardContent className="flex h-full items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Pending Transfers
@@ -238,7 +222,7 @@ export default function DashboardPage() {
                   View pending
                 </p>
               </div>
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
                 <svg
                   className="h-5 w-5"
                   viewBox="0 0 24 24"
@@ -258,9 +242,9 @@ export default function DashboardPage() {
           </Card>
         </Link>
 
-        <Link href="/transfers?status=IN_TRANSIT" className="group block">
-          <Card className="transition-all group-hover:border-[#0b5da7]/50 group-hover:shadow-sm">
-            <CardContent className="flex items-center justify-between">
+        <Link href="/transfers?status=IN_TRANSIT" className="group block h-full">
+          <Card className="h-full transition-all group-hover:border-[#0b5da7]/50 group-hover:shadow-sm">
+            <CardContent className="flex h-full items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   In-Transit Transfers
@@ -272,7 +256,7 @@ export default function DashboardPage() {
                   View in-transit
                 </p>
               </div>
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-[#0b5da7]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#0b5da7]">
                 <svg
                   className="h-5 w-5"
                   viewBox="0 0 24 24"
