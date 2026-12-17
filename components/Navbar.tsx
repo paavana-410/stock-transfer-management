@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -48,21 +49,15 @@ export function Navbar() {
               href="/"
               className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white/15 text-amber-300 ring-1 ring-white/25">
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                  />
-                </svg>
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-white/40">
+                <Image
+                  src="/logo.png"
+                  alt="StockFlow Pro logo"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 object-contain"
+                  priority
+                />
               </span>
               <span>StockFlow Pro</span>
             </Link>
